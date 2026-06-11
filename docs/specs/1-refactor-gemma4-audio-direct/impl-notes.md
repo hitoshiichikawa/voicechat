@@ -111,9 +111,13 @@ spec コミット 1 件 + tasks.md のタスク 1〜7 が 1:1 で feat コミッ
   SentenceChunkerTest    tests=7 failures=0
   VoiceChatViewModelTest tests=8 failures=0
   PcmFormatTest          tests=2 failures=0
+./gradlew :app:lintDebug             → BUILD SUCCESSFUL(エラー 0)
 grep -ri "SpeechRecognizer|RecognitionService" app/src/main → 0 件
 APK: app/build/outputs/apk/debug/app-debug.apk(78MB、LiteRT native lib 含む)
 ```
+
+lint 警告は依存の新バージョン案内・ChromeOS 向け x86_64 ABI・`allowBackup` 非推奨・
+未使用色リソース等の旧プロジェクト由来の軽微なもののみ(機能影響なし、据え置き)。
 
 ## design.md からの差分・実装中の判断
 

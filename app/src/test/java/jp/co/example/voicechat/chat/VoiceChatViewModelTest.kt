@@ -105,7 +105,8 @@ class VoiceChatViewModelTest {
         assertEquals(Phase.IDLE, vm.state.value.phase)
         assertEquals("生成に失敗しました", vm.state.value.errorMessage)
         assertTrue(tts.stopCount >= 1)
-        assertEquals(1, engine.resetCount)
+        // engine 内部(onError)+ VM の catch で計 2 回。resetConversation は冪等
+        assertEquals(2, engine.resetCount)
     }
 
     @Test
@@ -166,7 +167,10 @@ class VoiceChatViewModelTest {
         override fun generateFromAudio(pcm16: ByteArray): Flow<TokenChunk> = flow {
             lastAudio = pcm16
             chunks.forEach { emit(it) }
-            error?.let { throw it }
+            error?.let {
+                resetConversation() // 実 Gemma4Engine は onError で内部リセットする(挙動を模倣)
+                throw it
+            }
         }
 
         override fun resetConversation() {

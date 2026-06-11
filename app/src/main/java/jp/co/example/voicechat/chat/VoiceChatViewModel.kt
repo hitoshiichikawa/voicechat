@@ -112,6 +112,8 @@ class VoiceChatViewModel(
             }
             _state.value = _state.value.copy(phase = Phase.IDLE)
         } catch (e: CancellationException) {
+            // パイプライン中断時もフェーズを残さない(ViewModel が生き続けるケースへの備え)
+            _state.value = UiState()
             throw e
         } catch (t: Throwable) {
             Log.e(TAG, "turn failed", t)
