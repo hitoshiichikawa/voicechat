@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Compose 側で MaterialTheme を適用するため、XML テーマは
+      アクションバーなしのベース (DeviceDefault) のみを継承する。
+      AppCompat や MDC 依存を持ち込まない最小構成。
+    -->
+    <style name="Theme.Voicechat" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
