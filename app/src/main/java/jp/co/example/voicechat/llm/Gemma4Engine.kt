@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Gemma 4 E4B の推論エンジン(LiteRT-LM 0.13.1 / Conversation API)。
  *
- *  - 音声バイト列(16kHz / 16-bit LE PCM / mono)+ テキスト指示 → ストリーミング日本語応答
+ *  - 音声バイト列(16kHz / 16-bit LE PCM / mono を WAV 化)+ テキスト指示 → ストリーミング日本語応答
  *  - [Conversation] を 1 個保持し続けることでマルチターンの文脈を維持する(Req 3.1)。
  *    リセット操作・生成エラー時のみ作り直す
  *  - GPU バックエンドは初期化時に SIGSEGV する端末事例があるため、試行マーカーを
@@ -166,10 +166,11 @@ class Gemma4Engine(
             return@callbackFlow
         }
 
-        // 生 16-bit LE PCM をそのまま渡す(設計判断 3。WAV ヘッダは付与しない)
+        // litert-lm の miniaudio デコーダはコンテナを要求するため WAV ヘッダを前置する
+        // (生 PCM 直渡しは MA_INVALID_FILE(-10) で拒否される。実機検証 task 10 で判明)
         val userMessage = Message.user(
             Contents.of(
-                Content.AudioBytes(pcm16),
+                Content.AudioBytes(PcmFormat.toWav(pcm16)),
                 Content.Text(USER_PROMPT_AFTER_AUDIO),
             )
         )
